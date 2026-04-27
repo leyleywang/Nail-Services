@@ -1,7 +1,9 @@
 <template>
   <div class="after-sales-page">
     <div class="header">
-      <div class="header-back" @click="router.back()">←</div>
+      <div class="header-back" @click="router.back()">
+        <Icon name="arrow_back" :size="24" />
+      </div>
       <h1 class="header-title">售后保障</h1>
       <div style="width: 40px"></div>
     </div>
@@ -10,7 +12,7 @@
       <section class="guarantee-info-section">
         <div class="guarantee-card pop-card">
           <div class="guarantee-header">
-            <span class="guarantee-icon">🛡️</span>
+            <Icon name="shield" :size="40" color="var(--pop-pink)" />
             <div class="guarantee-text">
               <h3 class="guarantee-title">7天质保服务</h3>
               <p class="guarantee-desc">美甲完成后7天内，如有质量问题可免费补做</p>
@@ -22,7 +24,7 @@
               :key="issue.type"
               class="issue-item"
             >
-              <span class="issue-icon">✓</span>
+              <Icon name="check" :size="14" color="var(--pop-green)" />
               <span class="issue-name">{{ issue.name }}</span>
             </div>
           </div>
@@ -30,7 +32,10 @@
       </section>
 
       <section class="process-section">
-        <h3 class="pop-subtitle">📋 售后流程</h3>
+        <div class="section-title-wrap">
+          <Icon name="clipboard" :size="20" color="var(--pop-blue)" />
+          <h3 class="pop-subtitle">售后流程</h3>
+        </div>
         <div class="process-steps">
           <div 
             v-for="step in guaranteeInfo?.warrantyProcess" 
@@ -48,7 +53,10 @@
 
       <section class="history-section">
         <div class="section-header">
-          <h3 class="pop-subtitle">📝 我的售后记录</h3>
+          <div class="section-title-wrap">
+            <Icon name="package" :size="20" color="var(--pop-gray)" />
+            <h3 class="pop-subtitle">我的售后记录</h3>
+          </div>
           <button class="pop-btn pop-btn-primary" @click="goToCreate">
             申请售后
           </button>
@@ -84,7 +92,7 @@
         </div>
 
         <div v-if="afterSalesList.length === 0" class="empty-state">
-          <span class="empty-icon">📝</span>
+          <Icon name="package" :size="36" color="var(--pop-gray)" />
           <p class="empty-text">暂无售后记录</p>
         </div>
       </section>
@@ -95,6 +103,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 
 const router = useRouter()
 
@@ -156,6 +165,36 @@ function goToCreate() {
   padding-bottom: 20px;
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: var(--pop-white);
+  border-bottom: 4px solid var(--pop-black);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-back {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 3px solid var(--pop-black);
+  border-radius: 12px;
+  background: var(--pop-yellow);
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: 900;
+  margin: 0;
+}
+
 .guarantee-info-section {
   margin-bottom: 24px;
 }
@@ -169,10 +208,6 @@ function goToCreate() {
   display: flex;
   gap: 16px;
   margin-bottom: 16px;
-}
-
-.guarantee-icon {
-  font-size: 40px;
 }
 
 .guarantee-text {
@@ -208,8 +243,17 @@ function goToCreate() {
   font-weight: 600;
 }
 
-.issue-icon {
-  color: var(--pop-green);
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pop-subtitle {
+  font-size: 16px;
+  font-weight: 900;
+  margin: 0;
 }
 
 .process-section {
@@ -346,5 +390,22 @@ function goToCreate() {
 
 .item-content .value {
   flex: 1;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  gap: 12px;
+}
+
+.empty-text {
+  font-size: 15px;
+  color: #666;
+  margin: 12px 0 0 0;
+  font-weight: 600;
 }
 </style>

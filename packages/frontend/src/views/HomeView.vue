@@ -2,7 +2,8 @@
   <div class="home-page">
     <div class="header-banner">
       <div class="banner-content">
-        <h1 class="banner-title">💅 美甲上门</h1>
+        <Icon name="sparkles" :size="32" color="var(--pop-white)" />
+        <h1 class="banner-title">美甲上门</h1>
         <p class="banner-subtitle">在家也能享受专业美甲服务</p>
       </div>
       <div class="banner-decoration">
@@ -14,33 +15,43 @@
 
     <div class="page-container">
       <section class="style-categories">
-        <h2 class="pop-subtitle">🎨 款式分类</h2>
-        <div class="category-grid">
-          <div 
+        <div class="category-tabs">
+          <button 
             v-for="cat in categories" 
             :key="cat.key"
-            class="category-item pop-card"
+            class="category-btn pop-card"
             :class="{ active: selectedCategory === cat.key }"
             @click="selectCategory(cat.key)"
           >
-            <span class="category-icon">{{ cat.icon }}</span>
-            <span class="category-name">{{ cat.name }}</span>
-          </div>
+            <Icon :name="cat.icon" :size="16" :color="selectedCategory === cat.key ? 'var(--pop-white)' : 'var(--pop-black)'" />
+            <span>{{ cat.name }}</span>
+          </button>
         </div>
       </section>
 
       <section class="popular-styles">
         <div class="section-header">
-          <h2 class="pop-subtitle">🔥 热门款式</h2>
+          <div class="section-title-wrap">
+            <Icon name="fire" :size="20" color="var(--pop-orange)" />
+            <h2 class="pop-subtitle">热门款式</h2>
+          </div>
           <span class="more-link" @click="showAllStyles = !showAllStyles">
             {{ showAllStyles ? '收起' : '更多' }}
+            <Icon :name="showAllStyles ? 'chevron_up' : 'chevron_down'" :size="14" />
           </span>
         </div>
+        
+        <div v-if="displayStyles.length === 0" class="empty-state">
+          <Icon name="tag" :size="48" color="var(--pop-gray)" />
+          <p>暂无相关款式</p>
+        </div>
+
         <div class="styles-grid">
           <div 
             v-for="style in displayStyles" 
             :key="style.id"
             class="style-card pop-card"
+            :class="{ selected: selectedStyle?.id === style.id }"
             @click="selectStyle(style)"
           >
             <div class="style-image">
@@ -49,13 +60,19 @@
                 <span v-if="style.isPopular" class="pop-tag pop-tag-orange">热门</span>
                 <span v-if="style.isNew" class="pop-tag pop-tag-pink">新品</span>
               </div>
+              <div v-if="selectedStyle?.id === style.id" class="selected-indicator">
+                <Icon name="check_circle" :size="24" color="var(--pop-green)" />
+              </div>
             </div>
             <div class="style-info">
               <h3 class="style-name">{{ style.name }}</h3>
               <p class="style-desc">{{ style.description }}</p>
               <div class="style-meta">
                 <span class="style-price">¥{{ style.price }}</span>
-                <span class="style-duration">⏱️ {{ style.duration }}分钟</span>
+                <span class="style-duration">
+                  <Icon name="clock" :size="12" />
+                  {{ style.duration }}分钟
+                </span>
               </div>
             </div>
           </div>
@@ -63,7 +80,10 @@
       </section>
 
       <section class="color-selection">
-        <h2 class="pop-subtitle">🎨 颜色选择</h2>
+        <div class="section-title-wrap">
+          <Icon name="paint" :size="20" color="var(--pop-pink)" />
+          <h2 class="pop-subtitle">颜色选择</h2>
+        </div>
         <div class="colors-grid">
           <div 
             v-for="color in colors" 
@@ -75,14 +95,19 @@
             <div 
               class="color-circle" 
               :style="{ backgroundColor: color.hex }"
-            ></div>
+            >
+              <Icon v-if="selectedColor?.id === color.id" name="check" :size="16" color="white" />
+            </div>
             <span class="color-name">{{ color.name }}</span>
           </div>
         </div>
       </section>
 
       <section class="accessory-selection">
-        <h2 class="pop-subtitle">✨ 饰品选择</h2>
+        <div class="section-title-wrap">
+          <Icon name="gift" :size="20" color="var(--pop-yellow)" />
+          <h2 class="pop-subtitle">饰品选择</h2>
+        </div>
         <div class="accessories-grid">
           <div 
             v-for="acc in accessories" 
@@ -91,7 +116,12 @@
             :class="{ selected: selectedAccessories.includes(acc.id) }"
             @click="toggleAccessory(acc)"
           >
-            <img :src="acc.imageUrl" :alt="acc.name" class="accessory-image" />
+            <div class="accessory-image-wrap">
+              <img :src="acc.imageUrl" :alt="acc.name" class="accessory-image" />
+              <div v-if="selectedAccessories.includes(acc.id)" class="accessory-check">
+                <Icon name="check" :size="14" color="white" />
+              </div>
+            </div>
             <div class="accessory-info">
               <span class="accessory-name">{{ acc.name }}</span>
               <span class="accessory-price">+¥{{ acc.price }}</span>
@@ -101,16 +131,21 @@
       </section>
 
       <section class="upload-section">
-        <h2 class="pop-subtitle">📷 上传参考图</h2>
+        <div class="section-title-wrap">
+          <Icon name="camera" :size="20" color="var(--pop-blue)" />
+          <h2 class="pop-subtitle">上传参考图</h2>
+        </div>
         <div class="upload-area pop-card" @click="triggerUpload">
           <div v-if="!referenceImage" class="upload-placeholder">
-            <span class="upload-icon">📷</span>
+            <Icon name="upload" :size="48" color="var(--pop-gray)" />
             <p class="upload-text">点击上传参考图片</p>
             <p class="upload-hint">美甲师可根据图片调整款式细节</p>
           </div>
           <div v-else class="upload-preview">
             <img :src="referenceImage" alt="参考图片" />
-            <span class="remove-btn" @click.stop="removeReferenceImage">×</span>
+            <span class="remove-btn" @click.stop="removeReferenceImage">
+              <Icon name="close" :size="16" color="white" />
+            </span>
           </div>
         </div>
         <input 
@@ -122,12 +157,32 @@
         />
       </section>
 
-      <div class="action-bar">
+      <div class="bottom-spacer"></div>
+    </div>
+
+    <div class="action-bar">
+      <div class="selection-summary">
+        <div v-if="selectedStyle" class="selected-style-info">
+          <span class="selected-label">已选款式:</span>
+          <span class="selected-value">{{ selectedStyle.name }}</span>
+        </div>
+        <div v-if="selectedAccessories.length > 0" class="selected-acc-info">
+          <span class="selected-label">饰品:</span>
+          <span class="selected-value">{{ selectedAccessories.length }}件</span>
+        </div>
+      </div>
+      <div class="price-actions">
         <div class="price-summary">
-          <span class="label">合计:</span>
+          <span class="price-label">合计:</span>
           <span class="total-price">¥{{ totalPrice }}</span>
         </div>
-        <button class="pop-btn pop-btn-primary" @click="goToBooking">
+        <button 
+          class="pop-btn pop-btn-primary" 
+          :class="{ disabled: !canBook }"
+          :disabled="!canBook"
+          @click="goToBooking"
+        >
+          <Icon name="booking" :size="18" color="white" />
           立即预约
         </button>
       </div>
@@ -138,15 +193,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import api from '@/api'
+import { useToastStore } from '@/stores/toast'
 
 const router = useRouter()
+const toastStore = useToastStore()
 
 const categories = [
-  { key: '', name: '全部', icon: '🌟' },
-  { key: 'niche', name: '小众款式', icon: '🎭' },
-  { key: 'ancient', name: '古风美甲', icon: '🏮' },
-  { key: 'minimal', name: '简约美甲', icon: '✨' },
+  { key: '', name: '全部', icon: 'grid' },
+  { key: 'niche', name: '小众款式', icon: 'sparkles' },
+  { key: 'ancient', name: '古风美甲', icon: 'gift' },
+  { key: 'minimal', name: '简约美甲', icon: 'tag' },
 ]
 
 const selectedCategory = ref('')
@@ -176,6 +234,8 @@ const totalPrice = computed(() => {
   }
   return total
 })
+
+const canBook = computed(() => !!selectedStyle.value)
 
 async function fetchData() {
   try {
@@ -337,11 +397,11 @@ function selectCategory(category: string) {
 }
 
 function selectStyle(style: any) {
-  selectedStyle.value = style
+  selectedStyle.value = selectedStyle.value?.id === style.id ? null : style
 }
 
 function selectColor(color: any) {
-  selectedColor.value = color
+  selectedColor.value = selectedColor.value?.id === color.id ? null : color
 }
 
 function toggleAccessory(accessory: any) {
@@ -375,6 +435,11 @@ function removeReferenceImage() {
 }
 
 function goToBooking() {
+  if (!canBook.value) {
+    toastStore.warning('请先选择一个款式')
+    return
+  }
+
   const params = new URLSearchParams()
   if (selectedStyle.value) {
     params.append('styleId', selectedStyle.value.id)
@@ -404,84 +469,89 @@ onMounted(() => {
 
 <style scoped>
 .home-page {
-  padding-bottom: 100px;
+  padding-bottom: 20px;
 }
 
 .header-banner {
   background: var(--pop-pink);
   border-bottom: 4px solid var(--pop-black);
-  padding: 24px 16px;
+  padding: 20px 16px;
   position: relative;
   overflow: hidden;
 }
 
+.banner-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .banner-title {
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 900;
   color: var(--pop-white);
-  text-shadow: 3px 3px 0 var(--pop-black);
-  margin-bottom: 8px;
+  text-shadow: 2px 2px 0 var(--pop-black);
+  margin: 0;
 }
 
 .banner-subtitle {
-  font-size: 16px;
+  font-size: 13px;
   color: var(--pop-white);
   font-weight: 600;
+  margin: 0;
 }
 
 .banner-decoration {
   position: absolute;
-  top: 16px;
+  top: 12px;
   right: 16px;
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 
 .deco-dot {
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   border: 2px solid var(--pop-black);
   border-radius: 50%;
 }
 
 .style-categories {
-  margin-bottom: 24px;
+  margin: 16px 0;
 }
 
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.category-item {
+.category-tabs {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 8px;
-  cursor: pointer;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0;
+  scrollbar-width: none;
 }
 
-.category-item.active {
+.category-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.category-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.category-btn.active {
   background: var(--pop-yellow);
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px var(--pop-black);
-}
-
-.category-icon {
-  font-size: 28px;
-  margin-bottom: 8px;
-}
-
-.category-name {
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
+  box-shadow: 4px 4px 0px var(--pop-black);
 }
 
 .popular-styles {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .section-header {
@@ -491,8 +561,23 @@ onMounted(() => {
   margin-bottom: 12px;
 }
 
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pop-subtitle {
+  font-size: 16px;
+  font-weight: 900;
+  margin: 0;
+}
+
 .more-link {
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
   color: var(--pop-pink);
   font-weight: 700;
   cursor: pointer;
@@ -501,17 +586,23 @@ onMounted(() => {
 .styles-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 12px;
 }
 
 .style-card {
   cursor: pointer;
   overflow: hidden;
+  transition: all 0.2s;
+}
+
+.style-card.selected {
+  border-color: var(--pop-green);
+  box-shadow: 0 0 0 3px var(--pop-green), 4px 4px 0 var(--pop-black);
 }
 
 .style-image {
   position: relative;
-  height: 140px;
+  height: 120px;
   overflow: hidden;
   border-bottom: 3px solid var(--pop-black);
 }
@@ -535,20 +626,39 @@ onMounted(() => {
   color: var(--pop-white);
 }
 
+.pop-tag-pink {
+  background: var(--pop-pink);
+  color: var(--pop-white);
+}
+
+.selected-indicator {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  background: var(--pop-white);
+  border: 2px solid var(--pop-black);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .style-info {
-  padding: 12px;
+  padding: 10px;
 }
 
 .style-name {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
-  margin-bottom: 4px;
+  margin: 0 0 4px 0;
 }
 
 .style-desc {
-  font-size: 12px;
+  font-size: 11px;
   color: #666;
-  margin-bottom: 8px;
+  margin: 0 0 8px 0;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -562,24 +672,27 @@ onMounted(() => {
 }
 
 .style-price {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 900;
   color: var(--pop-pink);
 }
 
 .style-duration {
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
   color: #666;
 }
 
 .color-selection {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .colors-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
+  gap: 8px;
 }
 
 .color-item {
@@ -587,41 +700,44 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   cursor: pointer;
-  padding: 8px;
+  padding: 8px 4px;
 }
 
 .color-item.selected {
   background: var(--pop-yellow);
   border: 2px solid var(--pop-black);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .color-circle {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border: 3px solid var(--pop-black);
   border-radius: 50%;
   margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .color-name {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   text-align: center;
 }
 
 .accessory-selection {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .accessories-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: 10px;
 }
 
 .accessory-item {
-  padding: 12px;
+  padding: 10px;
   cursor: pointer;
 }
 
@@ -629,13 +745,31 @@ onMounted(() => {
   background: var(--pop-yellow);
 }
 
+.accessory-image-wrap {
+  position: relative;
+  margin-bottom: 8px;
+}
+
 .accessory-image {
   width: 100%;
-  height: 60px;
+  height: 56px;
   object-fit: cover;
   border: 2px solid var(--pop-black);
   border-radius: 8px;
-  margin-bottom: 8px;
+}
+
+.accessory-check {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  background: var(--pop-green);
+  border: 2px solid var(--pop-black);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .accessory-info {
@@ -645,41 +779,43 @@ onMounted(() => {
 }
 
 .accessory-name {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 .accessory-price {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--pop-pink);
   font-weight: 600;
 }
 
 .upload-section {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .upload-area {
-  padding: 32px;
+  padding: 24px;
   text-align: center;
   cursor: pointer;
 }
 
-.upload-icon {
-  font-size: 48px;
-  display: block;
-  margin-bottom: 8px;
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
 .upload-text {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
-  margin-bottom: 4px;
+  margin: 0;
 }
 
 .upload-hint {
-  font-size: 12px;
+  font-size: 11px;
   color: #666;
+  margin: 0;
 }
 
 .upload-preview {
@@ -688,7 +824,7 @@ onMounted(() => {
 
 .upload-preview img {
   width: 100%;
-  max-height: 200px;
+  max-height: 160px;
   object-fit: cover;
   border-radius: 8px;
   border: 3px solid var(--pop-black);
@@ -696,20 +832,21 @@ onMounted(() => {
 
 .remove-btn {
   position: absolute;
-  top: -12px;
-  right: -12px;
-  width: 32px;
-  height: 32px;
+  top: -10px;
+  right: -10px;
+  width: 28px;
+  height: 28px;
   background: var(--pop-pink);
   border: 3px solid var(--pop-black);
   border-radius: 50%;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--pop-white);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+
+.bottom-spacer {
+  height: 120px;
 }
 
 .action-bar {
@@ -720,26 +857,84 @@ onMounted(() => {
   background: var(--pop-white);
   border-top: 4px solid var(--pop-black);
   padding: 12px 16px;
+  z-index: 500;
+}
+
+.selection-summary {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--pop-gray);
+}
+
+.selected-style-info,
+.selected-acc-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.selected-label {
+  font-size: 12px;
+  color: #666;
+}
+
+.selected-value {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.price-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  z-index: 500;
 }
 
 .price-summary {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
 }
 
-.price-summary .label {
-  font-size: 14px;
+.price-label {
+  font-size: 13px;
   font-weight: 600;
 }
 
 .total-price {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 900;
   color: var(--pop-pink);
+}
+
+.pop-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pop-btn-primary.disabled {
+  background: var(--pop-gray);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.empty-state p {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
 }
 </style>

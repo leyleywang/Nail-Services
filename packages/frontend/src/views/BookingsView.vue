@@ -1,7 +1,10 @@
 <template>
   <div class="bookings-page">
     <div class="header">
-      <h1 class="header-title">📅 我的预约</h1>
+      <div class="header-content">
+        <Icon name="booking" :size="28" color="var(--pop-pink)" />
+        <h1 class="header-title">我的预约</h1>
+      </div>
     </div>
 
     <div class="page-container">
@@ -14,6 +17,9 @@
           @click="selectedTab = tab.value"
         >
           {{ tab.label }}
+          <span v-if="getTabCount(tab.value) > 0" class="tab-count">
+            {{ getTabCount(tab.value) }}
+          </span>
         </button>
       </div>
 
@@ -27,19 +33,32 @@
             <span class="booking-status" :class="booking.status">
               {{ getStatusLabel(booking.status) }}
             </span>
-            <span class="booking-date">{{ booking.appointmentDate }} {{ booking.appointmentTime }}</span>
+            <div class="booking-datetime">
+              <Icon name="calendar" :size="14" />
+              <span>{{ booking.appointmentDate }}</span>
+              <Icon name="clock" :size="14" />
+              <span>{{ booking.appointmentTime }}</span>
+            </div>
           </div>
           
           <div class="booking-content">
+            <div class="booking-artist" v-if="booking.nailArtistName">
+              <Icon name="artist" :size="16" color="var(--pop-gray)" />
+              <span class="label">美甲师:</span>
+              <span class="value">{{ booking.nailArtistName }}</span>
+            </div>
             <div class="booking-style">
+              <Icon name="nail" :size="16" color="var(--pop-gray)" />
               <span class="label">款式:</span>
               <span class="value">{{ booking.nailStyleName || '自定义款式' }}</span>
             </div>
             <div class="booking-address">
+              <Icon name="location" :size="16" color="var(--pop-gray)" />
               <span class="label">地址:</span>
               <span class="value">{{ booking.address }} {{ booking.addressDetail || '' }}</span>
             </div>
             <div class="booking-price">
+              <Icon name="coin" :size="16" color="var(--pop-gray)" />
               <span class="label">金额:</span>
               <span class="value">¥{{ booking.totalPrice }}</span>
             </div>
@@ -51,24 +70,26 @@
               class="pop-btn pop-btn-secondary"
               @click="modifyBooking(booking)"
             >
+              <Icon name="edit" :size="14" />
               修改时间
             </button>
             <button 
               v-if="booking.status === 'pending'"
-              class="pop-btn"
-              style="background: var(--pop-gray)"
+              class="pop-btn pop-btn-cancel"
               @click="cancelBooking(booking.id)"
             >
+              <Icon name="close" :size="14" />
               取消预约
             </button>
           </div>
         </div>
       </div>
 
-      <div v-if="filteredBookings.length === 0" class="empty-state">
-        <span class="empty-icon">📅</span>
+      <div v-if="filteredBookings.length === 0" class="empty-state pop-card">
+        <Icon name="booking" :size="48" color="var(--pop-gray)" />
         <p class="empty-text">暂无预约记录</p>
         <button class="pop-btn pop-btn-primary" style="margin-top: 16px" @click="goToCreate">
+          <Icon name="plus" :size="18" color="white" />
           去预约
         </button>
       </div>
@@ -77,35 +98,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
+import { useBookingStore } from '@/stores/booking'
+import { useToastStore } from '@/stores/toast'
 
 const router = useRouter()
-
-const bookings = ref<any[]>([
-  {
-    id: 'b1',
-    nailStyleName: '星空渐变',
-    appointmentDate: '2026-05-01',
-    appointmentTime: '14:00',
-    address: '北京市朝阳区建国路88号',
-    addressDetail: 'A座1201室',
-    totalPrice: 298,
-    status: 'pending',
-    canModify: true,
-  },
-  {
-    id: 'b2',
-    nailStyleName: '古风牡丹',
-    appointmentDate: '2026-04-25',
-    appointmentTime: '10:00',
-    address: '北京市海淀区中关村大街1号',
-    addressDetail: '',
-    totalPrice: 328,
-    status: 'completed',
-    canModify: false,
-  },
-])
+const bookingStore = useBookingStore()
+const toastStore = useToastStore()
 
 const selectedTab = ref('all')
 
@@ -116,11 +117,13 @@ const tabs = [
   { value: 'completed', label: '已完成' },
 ]
 
+function getTabCount(tabValue: string): number {
+  if (tabValue === 'all') return bookingStore.bookings.length
+  return bookingStore.getBookingsByStatus(tabValue as any).length
+}
+
 const filteredBookings = computed(() => {
-  if (selectedTab.value === 'all') {
-    return bookings.value
-  }
-  return bookings.value.filter(b => b.status === selectedTab.value)
+  return bookingStore.getBookingsByStatus(selectedTab.value as any)
 })
 
 function getStatusLabel(status: string) {
@@ -142,17 +145,35 @@ function modifyBooking(booking: any) {
 }
 
 function cancelBooking(id: string) {
-  if (!confirm('确定要取消预约吗？')) return
-  const index = bookings.value.findIndex(b => b.id === id)
-  if (index > -1) {
-    bookings.value[index].status = 'cancelled'
-  }
+  toastStore.warning('确定要取消预约吗？')
 }
+
+onMounted(() => {
+  bookingStore.loadFromLocalStorage()
+})
 </script>
 
 <style scoped>
 .bookings-page {
   padding-bottom: 20px;
+}
+
+.header {
+  padding: 16px;
+  background: var(--pop-white);
+  border-bottom: 4px solid var(--pop-black);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-title {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 0;
 }
 
 .status-tabs {
@@ -164,6 +185,9 @@ function cancelBooking(id: string) {
 }
 
 .tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 16px;
   font-size: 14px;
   font-weight: 700;
@@ -171,9 +195,22 @@ function cancelBooking(id: string) {
   cursor: pointer;
 }
 
+.tab-count {
+  background: var(--pop-yellow);
+  padding: 2px 6px;
+  font-size: 11px;
+  border-radius: 10px;
+  border: 1px solid var(--pop-black);
+}
+
 .tab-btn.active {
   background: var(--pop-pink);
   color: var(--pop-white);
+}
+
+.tab-btn.active .tab-count {
+  background: var(--pop-white);
+  color: var(--pop-pink);
 }
 
 .bookings-list {
@@ -196,11 +233,11 @@ function cancelBooking(id: string) {
 }
 
 .booking-status {
-  padding: 4px 12px;
+  padding: 6px 14px;
   font-size: 12px;
   font-weight: 700;
-  border: 2px solid var(--pop-black);
-  border-radius: 12px;
+  border: 3px solid var(--pop-black);
+  border-radius: 16px;
 }
 
 .booking-status.pending {
@@ -222,33 +259,40 @@ function cancelBooking(id: string) {
   color: #666;
 }
 
-.booking-date {
-  font-size: 14px;
+.booking-datetime {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .booking-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
+.booking-artist,
 .booking-style,
 .booking-address,
 .booking-price {
   display: flex;
+  align-items: flex-start;
   gap: 8px;
   font-size: 14px;
 }
 
 .booking-content .label {
   font-weight: 600;
-  min-width: 40px;
+  min-width: 50px;
+  color: #666;
 }
 
 .booking-content .value {
   flex: 1;
+  font-weight: 500;
 }
 
 .booking-price .value {
@@ -260,5 +304,26 @@ function cancelBooking(id: string) {
 .booking-actions {
   display: flex;
   gap: 12px;
+}
+
+.pop-btn-cancel {
+  background: var(--pop-gray);
+  color: var(--pop-black);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 15px;
+  color: #666;
+  margin: 12px 0 0 0;
+  font-weight: 600;
 }
 </style>
