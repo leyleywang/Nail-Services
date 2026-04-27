@@ -1,7 +1,9 @@
 <template>
   <div class="profile-edit-page">
     <div class="header">
-      <div class="header-back" @click="router.back()">←</div>
+      <button class="header-back pop-btn pop-btn-icon" @click="router.back()">
+        <Icon name="arrow_back" :size="20" />
+      </button>
       <h1 class="header-title">编辑资料</h1>
       <div style="width: 40px"></div>
     </div>
@@ -15,7 +17,7 @@
             class="avatar-preview"
           />
           <div class="avatar-overlay" @click="triggerAvatarUpload">
-            <span class="overlay-icon">📷</span>
+            <Icon name="camera" :size="28" color="var(--pop-white)" />
             <span class="overlay-text">更换头像</span>
           </div>
         </div>
@@ -64,7 +66,10 @@
       </section>
 
       <section class="address-section">
-        <h3 class="pop-subtitle">📍 默认地址</h3>
+        <h3 class="pop-subtitle">
+          <Icon name="location" :size="18" color="var(--pop-pink)" />
+          默认地址
+        </h3>
         <div class="form-group pop-card">
           <label class="form-label">详细地址</label>
           <input 
@@ -100,8 +105,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
+import { useToastStore } from '@/stores/toast'
 
 const router = useRouter()
+const toastStore = useToastStore()
 
 const avatarInput = ref<HTMLInputElement | null>(null)
 const saving = ref(false)
@@ -135,13 +143,13 @@ function handleAvatarUpload(event: Event) {
 
 async function saveProfile() {
   if (!form.value.username.trim()) {
-    alert('请输入用户名')
+    toastStore.warning('请输入用户名')
     return
   }
 
   saving.value = true
   setTimeout(() => {
-    alert('保存成功')
+    toastStore.success('保存成功')
     router.back()
     saving.value = false
   }, 1000)

@@ -1,16 +1,21 @@
 <template>
   <div class="after-sales-create-page">
     <div class="header">
-      <div class="header-back" @click="router.back()">←</div>
+      <div class="header-back" @click="router.back()">
+        <Icon name="arrow_back" :size="24" />
+      </div>
       <h1 class="header-title">申请售后</h1>
       <div style="width: 40px"></div>
     </div>
 
     <div class="page-container">
       <section class="form-section">
-        <h3 class="pop-subtitle">📦 选择订单</h3>
+        <div class="section-title-wrap">
+          <Icon name="package" :size="20" color="var(--pop-orange)" />
+          <h3 class="pop-subtitle">选择订单</h3>
+        </div>
         <div class="order-selector">
-          <select v-model="form.bookingId" class="pop-select">
+          <select v-model="form.bookingId" class="pop-select pop-input">
             <option value="">请选择需要售后的订单</option>
             <option v-for="booking in completedBookings" :key="booking.id" :value="booking.id">
               {{ booking.nailStyleName || '美甲服务' }} - {{ booking.appointmentDate }}
@@ -20,7 +25,10 @@
       </section>
 
       <section class="form-section">
-        <h3 class="pop-subtitle">❓ 问题类型</h3>
+        <div class="section-title-wrap">
+          <Icon name="help" :size="20" color="var(--pop-blue)" />
+          <h3 class="pop-subtitle">问题类型</h3>
+        </div>
         <div class="type-options">
           <div 
             v-for="type in issueTypes" 
@@ -29,15 +37,20 @@
             :class="{ selected: form.type === type.value }"
             @click="form.type = type.value"
           >
-            <span class="type-icon">{{ type.icon }}</span>
+            <Icon :name="type.icon" :size="28" :color="form.type === type.value ? 'var(--pop-pink)' : 'var(--pop-gray)'" />
             <span class="type-name">{{ type.label }}</span>
-            <span class="type-check" v-if="form.type === type.value">✓</span>
+            <div v-if="form.type === type.value" class="type-check">
+              <Icon name="check" :size="14" color="white" />
+            </div>
           </div>
         </div>
       </section>
 
       <section class="form-section">
-        <h3 class="pop-subtitle">📝 问题描述</h3>
+        <div class="section-title-wrap">
+          <Icon name="edit" :size="20" color="var(--pop-yellow)" />
+          <h3 class="pop-subtitle">问题描述</h3>
+        </div>
         <textarea 
           v-model="form.description" 
           class="pop-input"
@@ -47,7 +60,10 @@
       </section>
 
       <section class="form-section">
-        <h3 class="pop-subtitle">📷 上传凭证</h3>
+        <div class="section-title-wrap">
+          <Icon name="camera" :size="20" color="var(--pop-blue)" />
+          <h3 class="pop-subtitle">上传凭证</h3>
+        </div>
         <p class="form-hint">上传问题部位的照片，有助于更快处理您的申请</p>
         <div class="upload-area">
           <div 
@@ -56,14 +72,16 @@
             class="image-preview"
           >
             <img :src="img" alt="凭证" />
-            <span class="remove-btn" @click="removeImage(index)">×</span>
+            <span class="remove-btn" @click="removeImage(index)">
+              <Icon name="close" :size="14" color="white" />
+            </span>
           </div>
           <div 
             v-if="uploadedImages.length < 5"
             class="upload-placeholder pop-card"
             @click="triggerUpload"
           >
-            <span class="upload-icon">📷</span>
+            <Icon name="upload" :size="28" color="var(--pop-gray)" />
             <span class="upload-text">{{ uploadedImages.length }}/5</span>
           </div>
         </div>
@@ -80,7 +98,7 @@
       <section class="notice-section">
         <div class="notice-card pop-card" style="background: var(--pop-yellow)">
           <div class="notice-header">
-            <span class="notice-icon">⚠️</span>
+            <Icon name="alert_triangle" :size="20" color="var(--pop-orange)" />
             <span class="notice-title">温馨提示</span>
           </div>
           <ul class="notice-list">
@@ -98,26 +116,30 @@
         :disabled="!canSubmit || submitting"
         @click="submitAfterSales"
       >
-        {{ submitting ? '提交中...' : '提交申请' }}
+        <Icon v-if="submitting" name="dots" :size="18" color="white" />
+        <span>{{ submitting ? '提交中...' : '提交申请' }}</span>
       </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
+import { useToastStore } from '@/stores/toast'
 
 const router = useRouter()
+const toastStore = useToastStore()
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const submitting = ref(false)
 
 const issueTypes = [
-  { value: 'peeling', label: '美甲脱落', icon: '💅' },
-  { value: 'uneven_color', label: '颜色不均', icon: '🎨' },
-  { value: 'broken', label: '美甲断裂', icon: '💔' },
-  { value: 'other', label: '其他问题', icon: '❓' },
+  { value: 'peeling', label: '美甲脱落', icon: 'nail' },
+  { value: 'uneven_color', label: '颜色不均', icon: 'paint' },
+  { value: 'broken', label: '美甲断裂', icon: 'x_circle' },
+  { value: 'other', label: '其他问题', icon: 'help' },
 ]
 
 const completedBookings = ref<any[]>([
@@ -177,14 +199,17 @@ function removeImage(index: number) {
 
 async function submitAfterSales() {
   if (!canSubmit.value) {
-    alert('请选择订单和问题类型')
+    toastStore.warning('请选择订单和问题类型')
     return
   }
 
   submitting.value = true
+  
   setTimeout(() => {
-    alert('售后申请已提交，美甲师会尽快与您联系')
-    router.push('/after-sales')
+    toastStore.success('售后申请已提交，美甲师会尽快与您联系')
+    setTimeout(() => {
+      router.push('/after-sales')
+    }, 1500)
     submitting.value = false
   }, 1000)
 }
@@ -192,7 +217,50 @@ async function submitAfterSales() {
 
 <style scoped>
 .after-sales-create-page {
-  padding-bottom: 100px;
+  padding-bottom: 120px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: var(--pop-white);
+  border-bottom: 4px solid var(--pop-black);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-back {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 3px solid var(--pop-black);
+  border-radius: 12px;
+  background: var(--pop-yellow);
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: 900;
+  margin: 0;
+}
+
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pop-subtitle {
+  font-size: 16px;
+  font-weight: 900;
+  margin: 0;
 }
 
 .form-section {
@@ -203,6 +271,19 @@ async function submitAfterSales() {
   font-size: 13px;
   color: #666;
   margin-bottom: 12px;
+}
+
+.order-selector {
+  width: 100%;
+}
+
+.pop-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23000000'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 20px;
+  padding-right: 40px;
 }
 
 .type-options {
@@ -224,10 +305,6 @@ async function submitAfterSales() {
   background: var(--pop-yellow);
 }
 
-.type-icon {
-  font-size: 28px;
-}
-
 .type-name {
   flex: 1;
   font-size: 14px;
@@ -241,7 +318,6 @@ async function submitAfterSales() {
   align-items: center;
   justify-content: center;
   background: var(--pop-green);
-  color: var(--pop-white);
   border: 2px solid var(--pop-black);
   border-radius: 50%;
   font-weight: 900;
@@ -277,11 +353,8 @@ async function submitAfterSales() {
   align-items: center;
   justify-content: center;
   background: var(--pop-pink);
-  color: var(--pop-white);
   border: 2px solid var(--pop-black);
   border-radius: 50%;
-  font-size: 16px;
-  font-weight: 700;
   cursor: pointer;
 }
 
@@ -293,11 +366,7 @@ async function submitAfterSales() {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-}
-
-.upload-icon {
-  font-size: 24px;
-  margin-bottom: 4px;
+  gap: 4px;
 }
 
 .upload-text {
@@ -319,10 +388,6 @@ async function submitAfterSales() {
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
-}
-
-.notice-icon {
-  font-size: 20px;
 }
 
 .notice-title {
@@ -349,5 +414,14 @@ async function submitAfterSales() {
   display: flex;
   justify-content: flex-end;
   z-index: 500;
+}
+
+.pop-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 700;
 }
 </style>

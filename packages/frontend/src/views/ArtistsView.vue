@@ -1,13 +1,19 @@
 <template>
   <div class="artists-page">
     <div class="header">
-      <h1 class="header-title">👩‍🎨 美甲师</h1>
+      <div class="header-content">
+        <Icon name="artist" :size="28" color="var(--pop-pink)" />
+        <h1 class="header-title">美甲师</h1>
+      </div>
     </div>
 
     <div class="page-container">
-      <section class="filter-section">
+      <section class="filter-section pop-card">
         <div class="filter-row">
-          <span class="filter-label">款式:</span>
+          <div class="filter-label-wrap">
+            <Icon name="tag" :size="16" />
+            <span class="filter-label">款式:</span>
+          </div>
           <div class="filter-options">
             <button 
               v-for="style in styleFilters" 
@@ -21,8 +27,11 @@
           </div>
         </div>
         <div class="filter-row">
-          <span class="filter-label">距离:</span>
-          <select v-model="selectedDistance" class="pop-select">
+          <div class="filter-label-wrap">
+            <Icon name="location" :size="16" />
+            <span class="filter-label">距离:</span>
+          </div>
+          <select v-model="selectedDistance" class="pop-select pop-input">
             <option value="">全部</option>
             <option value="1">1公里内</option>
             <option value="3">3公里内</option>
@@ -36,7 +45,7 @@
           v-for="artist in filteredArtists" 
           :key="artist.id"
           class="artist-card pop-card"
-          @click="goToArtistDetail(artist.id)"
+          @click="goToArtistDetail(artist)"
         >
           <div class="artist-header">
             <img :src="artist.avatar" :alt="artist.name" class="artist-avatar" />
@@ -45,14 +54,20 @@
                 <h3 class="artist-name">{{ artist.name }}</h3>
                 <span 
                   class="status-badge"
-                  :class="{ available: artist.status === 'available' }"
+                  :class="{ available: artist.status === 'available', busy: artist.status === 'busy' }"
                 >
                   {{ getStatusLabel(artist.status) }}
                 </span>
               </div>
               <div class="artist-meta">
-                <span class="artist-experience">💼 {{ artist.experience }}年经验</span>
-                <span class="artist-rating">⭐ {{ artist.rating }} ({{ artist.reviewCount }}条评价)</span>
+                <span class="artist-experience">
+                  <Icon name="briefcase" :size="14" />
+                  {{ artist.experience }}年经验
+                </span>
+                <span class="artist-rating">
+                  <Icon name="star" :size="14" color="var(--pop-yellow)" />
+                  {{ artist.rating }} ({{ artist.reviewCount }}条评价)
+                </span>
               </div>
             </div>
           </div>
@@ -74,16 +89,20 @@
               <span class="price-value">¥{{ artist.price }}</span>
             </div>
             <div class="artist-distance">
-              📍 {{ artist.distance }}km
+              <Icon name="location" :size="16" color="var(--pop-gray)" />
+              {{ artist.distance }}km
             </div>
           </div>
         </div>
       </div>
 
-      <div v-if="loading" class="loading">加载中...</div>
+      <div v-if="loading" class="loading">
+        <Icon name="dots" :size="24" />
+        加载中...
+      </div>
       
-      <div v-if="!loading && filteredArtists.length === 0" class="empty-state">
-        <span class="empty-icon">👩‍🎨</span>
+      <div v-if="!loading && filteredArtists.length === 0" class="empty-state pop-card">
+        <Icon name="artist" :size="48" color="var(--pop-gray)" />
         <p class="empty-text">暂无附近的美甲师</p>
       </div>
     </div>
@@ -93,63 +112,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
+import { useArtistStore } from '@/stores/artist'
 
 const router = useRouter()
-
-const artists = ref<any[]>([
-  {
-    id: '1',
-    name: '小美',
-    avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20female%20nail%20artist%20portrait%20friendly%20smile&image_size=square',
-    specialties: ['niche', 'ancient'],
-    experience: 5,
-    rating: 5,
-    reviewCount: 128,
-    price: 298,
-    distance: 1.2,
-    status: 'available',
-    description: '专注于小众创意美甲，擅长古风和特色款式设计',
-  },
-  {
-    id: '2',
-    name: '阿琳',
-    avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=young%20professional%20nail%20technician%20creative%20look&image_size=square',
-    specialties: ['minimal', 'niche'],
-    experience: 3,
-    rating: 4,
-    reviewCount: 86,
-    price: 198,
-    distance: 2.5,
-    status: 'available',
-    description: '简约风格专家，追求极致干净的美甲效果',
-  },
-  {
-    id: '3',
-    name: '娜娜',
-    avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=experienced%20nail%20artist%20elegant%20portrait&image_size=square',
-    specialties: ['ancient', 'niche', 'minimal'],
-    experience: 8,
-    rating: 5,
-    reviewCount: 256,
-    price: 398,
-    distance: 3.1,
-    status: 'busy',
-    description: '全能美甲师，10年经验，擅长各类高端定制',
-  },
-  {
-    id: '4',
-    name: '小晴',
-    avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cheerful%20female%20nail%20artist%20portrait&image_size=square',
-    specialties: ['niche'],
-    experience: 2,
-    rating: 4,
-    reviewCount: 45,
-    price: 158,
-    distance: 0.8,
-    status: 'available',
-    description: '新锐美甲师，创意无限，性价比超高',
-  },
-])
+const artistStore = useArtistStore()
 
 const loading = ref(false)
 const selectedStyleFilter = ref('')
@@ -163,49 +130,34 @@ const styleFilters = [
 ]
 
 const filteredArtists = computed(() => {
-  let filtered = artists.value
+  let filtered = artistStore.artists
   
   if (selectedStyleFilter.value) {
-    filtered = filtered.filter(a => a.specialties?.includes(selectedStyleFilter.value))
+    filtered = artistStore.filterBySpecialty(selectedStyleFilter.value)
   }
   
   if (selectedDistance.value) {
     const maxDist = parseFloat(selectedDistance.value)
-    filtered = filtered.filter(a => a.distance <= maxDist)
+    filtered = artistStore.filterByDistance(maxDist)
   }
   
   return filtered
 })
 
 function getStatusLabel(status: string) {
-  const map: Record<string, string> = {
-    available: '可预约',
-    busy: '服务中',
-    offline: '离线',
-  }
-  return map[status] || status
+  return artistStore.getStatusLabel(status)
 }
 
 function getSpecialtyLabel(specialty: string) {
-  const map: Record<string, string> = {
-    niche: '小众美甲',
-    ancient: '古风美甲',
-    minimal: '简约美甲',
-  }
-  return map[specialty] || specialty
+  return artistStore.getSpecialtyLabel(specialty)
 }
 
 function getTagClass(specialty: string) {
-  const map: Record<string, string> = {
-    niche: 'pop-tag-pink',
-    ancient: 'pop-tag-blue',
-    minimal: 'pop-tag-green',
-  }
-  return map[specialty] || ''
+  return artistStore.getTagClass(specialty)
 }
 
-function goToArtistDetail(id: string) {
-  router.push(`/artist/${id}`)
+function goToArtistDetail(artist: any) {
+  router.push(`/artist/${artist.id}`)
 }
 
 onMounted(() => {})
@@ -216,7 +168,26 @@ onMounted(() => {})
   padding-bottom: 20px;
 }
 
+.header {
+  padding: 16px;
+  background: var(--pop-white);
+  border-bottom: 4px solid var(--pop-black);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-title {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 0;
+}
+
 .filter-section {
+  padding: 16px;
   margin-bottom: 20px;
 }
 
@@ -227,10 +198,20 @@ onMounted(() => {})
   gap: 12px;
 }
 
+.filter-row:last-child {
+  margin-bottom: 0;
+}
+
+.filter-label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 70px;
+}
+
 .filter-label {
   font-size: 14px;
   font-weight: 700;
-  min-width: 50px;
 }
 
 .filter-options {
@@ -297,9 +278,9 @@ onMounted(() => {})
 }
 
 .status-badge {
-  padding: 2px 8px;
+  padding: 2px 10px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   border: 2px solid var(--pop-black);
   border-radius: 12px;
   background: var(--pop-gray);
@@ -310,12 +291,23 @@ onMounted(() => {})
   color: var(--pop-white);
 }
 
+.status-badge.busy {
+  background: var(--pop-yellow);
+}
+
 .artist-meta {
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-size: 13px;
   color: #666;
+}
+
+.artist-experience,
+.artist-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .artist-specialties {
@@ -348,7 +340,37 @@ onMounted(() => {})
 }
 
 .artist-distance {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 14px;
+  font-weight: 600;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #666;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 15px;
+  color: #666;
+  margin: 12px 0 0 0;
   font-weight: 600;
 }
 </style>

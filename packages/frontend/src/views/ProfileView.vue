@@ -18,6 +18,7 @@
           <p class="profile-phone">{{ user?.phone || '未绑定手机' }}</p>
         </div>
         <button class="edit-btn pop-card" @click="goToEdit">
+          <Icon name="edit" :size="16" />
           编辑
         </button>
       </div>
@@ -26,33 +27,36 @@
     <div class="page-container">
       <section class="menu-section">
         <div class="menu-item pop-card" @click="router.push('/bookings')">
-          <span class="menu-icon">📅</span>
+          <Icon name="calendar" :size="24" color="var(--pop-pink)" />
           <span class="menu-label">我的预约</span>
-          <span class="menu-arrow">›</span>
+          <Icon name="chevron_right" :size="18" color="var(--pop-gray)" />
         </div>
         
         <div class="menu-item pop-card" @click="router.push('/after-sales')">
-          <span class="menu-icon">🛡️</span>
+          <Icon name="shield" :size="24" color="var(--pop-blue)" />
           <span class="menu-label">售后保障</span>
-          <span class="menu-arrow">›</span>
+          <Icon name="chevron_right" :size="18" color="var(--pop-gray)" />
         </div>
         
         <div class="menu-item pop-card" @click="router.push('/care-tips')">
-          <span class="menu-icon">💡</span>
+          <Icon name="info_circle" :size="24" color="var(--pop-yellow)" />
           <span class="menu-label">护理知识</span>
-          <span class="menu-arrow">›</span>
+          <Icon name="chevron_right" :size="18" color="var(--pop-gray)" />
         </div>
       </section>
 
       <section class="info-section">
-        <h3 class="pop-subtitle">ℹ️ 关于我们</h3>
+        <div class="section-title-wrap">
+          <Icon name="info_circle" :size="20" color="var(--pop-gray)" />
+          <h3 class="pop-subtitle">关于我们</h3>
+        </div>
         <div class="info-card pop-card" @click="showVersionInfo = !showVersionInfo">
-          <span class="info-icon">📱</span>
+          <Icon name="phone" :size="20" color="var(--pop-gray)" />
           <div class="info-content">
             <span class="info-label">版本信息</span>
             <span class="info-value">{{ versionInfo?.version || '1.0.0' }}</span>
           </div>
-          <span class="menu-arrow">{{ showVersionInfo ? '▼' : '›' }}</span>
+          <Icon :name="showVersionInfo ? 'chevron_down' : 'chevron_right'" :size="18" color="var(--pop-gray)" />
         </div>
         
         <div v-if="showVersionInfo" class="version-detail pop-card">
@@ -80,7 +84,7 @@
       <section class="guarantee-section">
         <div class="guarantee-banner pop-card" style="background: linear-gradient(135deg, var(--pop-pink), var(--pop-purple))">
           <div class="banner-content">
-            <span class="banner-icon">🛡️</span>
+            <Icon name="shield" :size="36" color="var(--pop-white)" />
             <div class="banner-text">
               <h3 class="banner-title">7天质保保障</h3>
               <p class="banner-desc">美甲脱落、颜色不均等问题，免费上门补做</p>
@@ -95,6 +99,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 
 const router = useRouter()
 
@@ -181,7 +186,10 @@ function goToEdit() {
 }
 
 .edit-btn {
-  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
   font-size: 14px;
   font-weight: 700;
   background: var(--pop-yellow);
@@ -198,11 +206,7 @@ function goToEdit() {
   padding: 16px;
   margin-bottom: 12px;
   cursor: pointer;
-}
-
-.menu-icon {
-  font-size: 24px;
-  margin-right: 16px;
+  gap: 16px;
 }
 
 .menu-label {
@@ -211,9 +215,17 @@ function goToEdit() {
   font-weight: 700;
 }
 
-.menu-arrow {
-  font-size: 20px;
-  color: #666;
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pop-subtitle {
+  font-size: 16px;
+  font-weight: 900;
+  margin: 0;
 }
 
 .info-section {
@@ -226,11 +238,7 @@ function goToEdit() {
   padding: 16px;
   margin-bottom: 12px;
   cursor: pointer;
-}
-
-.info-icon {
-  font-size: 24px;
-  margin-right: 16px;
+  gap: 16px;
 }
 
 .info-content {
@@ -275,6 +283,10 @@ function goToEdit() {
   color: var(--pop-pink);
 }
 
+.guarantee-section {
+  margin-bottom: 24px;
+}
+
 .guarantee-banner {
   padding: 20px;
   color: var(--pop-white);
@@ -287,8 +299,8 @@ function goToEdit() {
   gap: 16px;
 }
 
-.banner-icon {
-  font-size: 40px;
+.banner-text {
+  flex: 1;
 }
 
 .banner-title {
