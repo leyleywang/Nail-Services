@@ -187,9 +187,149 @@ async function fetchData() {
     styles.value = stylesRes.data
     colors.value = colorsRes.data
     accessories.value = accessoriesRes.data
+    
+    if (styles.value.length === 0) {
+      throw new Error('No data')
+    }
   } catch (error) {
-    console.error('Failed to fetch data:', error)
+    console.error('Failed to fetch data from API, using mock data:', error)
+    styles.value = getMockStyles()
+    colors.value = getMockColors()
+    accessories.value = getMockAccessories()
   }
+}
+
+function getMockStyles() {
+  return [
+    {
+      id: '1',
+      name: '星空渐变',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=beautiful%20starry%20sky%20gradient%20nail%20art%20design%20purple%20blue&image_size=square',
+      category: 'niche',
+      price: 298,
+      duration: 90,
+      description: '蓝紫色渐变搭配星星装饰',
+      tags: ['星空', '渐变'],
+      isPopular: true,
+      isNew: false,
+    },
+    {
+      id: '2',
+      name: '古风牡丹',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=chinese%20ancient%20style%20peony%20flower%20nail%20art%20red%20gold&image_size=square',
+      category: 'ancient',
+      price: 358,
+      duration: 120,
+      description: '传统工笔牡丹，优雅大方',
+      tags: ['古风', '牡丹'],
+      isPopular: true,
+      isNew: false,
+    },
+    {
+      id: '3',
+      name: '极简法式',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=minimalist%20french%20tip%20nail%20design%20elegant%20white%20pink&image_size=square',
+      category: 'minimal',
+      price: 198,
+      duration: 60,
+      description: '经典法式，简约不简单',
+      tags: ['法式', '简约'],
+      isPopular: true,
+      isNew: false,
+    },
+    {
+      id: '4',
+      name: '霓虹波普',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=neon%20pop%20art%20nail%20design%20bright%20colors%20geometric&image_size=square',
+      category: 'niche',
+      price: 328,
+      duration: 100,
+      description: '霓虹配色，波普艺术风格',
+      tags: ['霓虹', '波普'],
+      isPopular: false,
+      isNew: true,
+    },
+    {
+      id: '5',
+      name: '山水云纹',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=chinese%20landscape%20cloud%20pattern%20nail%20art%20ink%20wash%20style&image_size=square',
+      category: 'ancient',
+      price: 388,
+      duration: 130,
+      description: '水墨山水，东方韵味',
+      tags: ['山水', '水墨'],
+      isPopular: false,
+      isNew: true,
+    },
+    {
+      id: '6',
+      name: '裸色果冻',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=nude%20jelly%20nail%20design%20transparent%20natural%20look&image_size=square',
+      category: 'minimal',
+      price: 168,
+      duration: 50,
+      description: '清透裸色，自然百搭',
+      tags: ['裸色', '果冻'],
+      isPopular: true,
+      isNew: false,
+    },
+  ]
+}
+
+function getMockColors() {
+  return [
+    { id: '1', name: '经典红', hex: '#FF0000' },
+    { id: '2', name: '樱花粉', hex: '#FFB6C1' },
+    { id: '3', name: '天空蓝', hex: '#87CEEB' },
+    { id: '4', name: '薄荷绿', hex: '#98FB98' },
+    { id: '5', name: '柠檬黄', hex: '#FFFF00' },
+    { id: '6', name: '薰衣草紫', hex: '#E6E6FA' },
+    { id: '7', name: '蜜桃橙', hex: '#FFE5B4' },
+    { id: '8', name: '深邃黑', hex: '#000000' },
+    { id: '9', name: '珍珠白', hex: '#FFFAF0' },
+    { id: '10', name: '金属银', hex: '#C0C0C0' },
+  ]
+}
+
+function getMockAccessories() {
+  return [
+    {
+      id: '1',
+      name: '小碎钻',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=small%20rhinestone%20nail%20decoration%20sparkling&image_size=square',
+      price: 20,
+    },
+    {
+      id: '2',
+      name: '珍珠',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pearl%20nail%20decoration%20elegant%20white&image_size=square',
+      price: 15,
+    },
+    {
+      id: '3',
+      name: '金属链条',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=metal%20chain%20nail%20decoration%20gold%20punk&image_size=square',
+      price: 30,
+    },
+    {
+      id: '4',
+      name: '蝴蝶贴纸',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=butterfly%20nail%20sticker%20colorful%20cute&image_size=square',
+      price: 10,
+    },
+    {
+      id: '5',
+      name: '极光粉',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=aurora%20chrome%20powder%20nail%20effect%20iridescent&image_size=square',
+      price: 25,
+    },
+    {
+      id: '6',
+      name: '立体小花',
+      imageUrl: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=3d%20flower%20nail%20decoration%20pink%20rose&image_size=square',
+      price: 35,
+    },
+  ]
 }
 
 function selectCategory(category: string) {

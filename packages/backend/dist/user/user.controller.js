@@ -101,7 +101,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], UserController.prototype, "getCareTips", null);
 __decorate([
-    Post('init-mock'),
+    (0, common_1.Post)('init-mock'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
